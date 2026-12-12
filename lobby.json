@@ -1,4 +1,49 @@
 {
- "avatars": [],
- "matches": []
+ "avatars": [
+  {
+   "alias": "Mastyjames",
+   "profile_id": 277618
+  },
+  {
+   "alias": "TheSnowmanLord",
+   "profile_id": 302134
+  },
+  {
+   "alias": "Trash Panda",
+   "profile_id": 476879
+  },
+  {
+   "alias": "Vasile the Everlasting Prince",
+   "profile_id": 1160118
+  },
+  {
+   "alias": "[TAW] StratRebel",
+   "profile_id": 4054766
+  }
+ ],
+ "matches": [
+  {
+   "description": "Hobbit",
+   "id": 527182256,
+   "mapname": "my map",
+   "matchmembers": [
+    {
+     "profile_id": 277618
+    },
+    {
+     "profile_id": 302134
+    },
+    {
+     "profile_id": 476879
+    },
+    {
+     "profile_id": 1160118
+    },
+    {
+     "profile_id": 4054766
+    }
+   ],
+   "maxplayers": 8
+  }
+ ]
 }
