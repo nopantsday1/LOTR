@@ -1,28 +1,4 @@
 {
- "avatars": [
-  {
-   "alias": "Vasile the Everlasting Prince",
-   "profile_id": 1160118
-  },
-  {
-   "alias": "Sari",
-   "profile_id": 4247471
-  }
- ],
- "matches": [
-  {
-   "description": "hobbit bfme",
-   "id": 528635710,
-   "mapname": "my map",
-   "matchmembers": [
-    {
-     "profile_id": 1160118
-    },
-    {
-     "profile_id": 4247471
-    }
-   ],
-   "maxplayers": 8
-  }
- ]
+ "avatars": [],
+ "matches": []
 }
