@@ -1,4 +1,28 @@
 {
- "avatars": [],
- "matches": []
+ "avatars": [
+  {
+   "alias": "Tweakertjenate",
+   "profile_id": 23799839
+  },
+  {
+   "alias": "nate",
+   "profile_id": 24491901
+  }
+ ],
+ "matches": [
+  {
+   "description": "hobbit",
+   "id": 530030300,
+   "mapname": "my map",
+   "matchmembers": [
+    {
+     "profile_id": 23799839
+    },
+    {
+     "profile_id": 24491901
+    }
+   ],
+   "maxplayers": 8
+  }
+ ]
 }
