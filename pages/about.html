@@ -78,7 +78,7 @@
           <details>
             <summary>Formula, expected result, and K-factor</summary>
             <div class="help-detail">
-              <p>Team strength is the average permanent Main Elo of its four players. Expected score uses the standard logistic Elo curve:</p>
+              <p>Team strength is the average permanent Main Elo of its players. Expected score uses the standard logistic Elo curve:</p>
               <div class="help-formula">expected = 1 / (1 + 10<sup>((opponent average - team average) / 400)</sup>)</div>
               <div class="help-formula">Main Elo change = round(K x mode multiplier x (actual result - expected))</div>
               <p>The actual result is 1 for a win and 0 for a loss. Newer players move faster: base K is 40 below 10 games, 32 below 30 games, and 24 thereafter. Compared with the community's average game count, K is multiplied by 1 up to 1.5x the average, 0.9 up to 2.5x, 0.8 up to 4x, and 0.7 above 4x. K is constrained to 16-40. Original and 1000 Rating both use that calculated movement without an additional multiplier.</p>

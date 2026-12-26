@@ -151,6 +151,7 @@ function mergeFeedMatchesIntoState(matches, known) {
         gameId: match.gameId,
         duration: match.duration,
         mapName: match.mapName,
+        ...scenarioField(match),
         evilAssign: serializeAssignments(match.evilAssign),
         goodAssign: serializeAssignments(match.goodAssign),
       };
@@ -233,6 +234,9 @@ export function classifyMatch(rawMatch, communityIds, profileMap) {
       timestamp: matchTimestamp(rawMatch) || Date.now(),
       duration,
       mapName: rawMatch.description || rawMatch.mapname || "LOTR Match",
+      // The scenario file, e.g. "The_Hobbit_V1,2c Legacy.aoe2scenario". Empty
+      // for games the scraper saw before it recorded scenarios.
+      scenario: String(rawMatch.scenario || "").trim(),
       evilAssign: evilMembers.map(member => buildAssignment(member, profileMap)),
       goodAssign: goodMembers.map(member => buildAssignment(member, profileMap)),
     }
@@ -272,6 +276,7 @@ async function recordMatch(match) {
       gameId: match.gameId,
       duration: match.duration,
       mapName: match.mapName,
+      ...scenarioField(match),
       evilAssign: serializeAssignments(ratedMatch.evilAssign),
       goodAssign: serializeAssignments(ratedMatch.goodAssign),
     });
@@ -280,6 +285,12 @@ async function recordMatch(match) {
   });
 
   return recorded;
+}
+
+// Only written when known, so older documents and new ones without a scenario
+// look the same: the field is simply absent.
+function scenarioField(match) {
+  return match.scenario ? { scenario: match.scenario } : {};
 }
 
 function refreshAssignments(assignments, playersById) {

@@ -13,6 +13,7 @@ export const LOBBY_KEYWORDS = ["lotr", "bfme", "hobbit", "bobbit"];
 
 export const MIN_MATCH_SECONDS = 600;
 export const MIN_MATCH_MEMBERS = 8;
+export const MIN_MATCH_MEMBERS_3V3 = 6;
 export const MIN_COMMUNITY_PLAYERS = 4;
 
 // Raw feed matches carry the lobby title in `description`; matches already
@@ -31,6 +32,14 @@ export function lobbyNameAllowed(name) {
 
 export function lobbyAllowed(match) {
   return lobbyNameAllowed(lobbyNameOf(match));
+}
+
+// A Hobbit 3v3, e.g. "The_Hobbit_V3vs3 V1,0e  Legacy.aoe2scenario", is the usual
+// scenario without p4 and p8, and counts like any other game.
+// scripts/scenario_options.py keeps its own copy of this pattern; change both
+// together.
+export function isHobbit3v3(match) {
+  return /hobbit.*3[\s_]*vs?[\s_]*3/i.test(match?.scenario || "");
 }
 
 // `eloExcluded` is stamped onto history docs by the data layer from the
@@ -89,6 +98,7 @@ export function feedMatchMeta(rawMatch, communityIds) {
     members,
     duration,
     memberCount: members.length,
+    is3v3: isHobbit3v3(rawMatch),
     communityCount: members.filter(member =>
       communityIds?.has?.(Number(member.profile_id))
     ).length
@@ -101,7 +111,8 @@ export function softRejectionReason(meta, forced = false) {
   if (!meta.gameId) return REJECT_PLAYER_COUNT;
   if (forced) return null;
   if (!lobbyNameAllowed(meta.lobbyName)) return REJECT_LOBBY_NAME;
-  if (meta.memberCount < MIN_MATCH_MEMBERS) return REJECT_PLAYER_COUNT;
+  const minMembers = meta.is3v3 ? MIN_MATCH_MEMBERS_3V3 : MIN_MATCH_MEMBERS;
+  if (meta.memberCount < minMembers) return REJECT_PLAYER_COUNT;
   if (meta.duration !== null && meta.duration < MIN_MATCH_SECONDS) {
     return REJECT_TOO_SHORT;
   }

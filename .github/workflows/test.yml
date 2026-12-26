@@ -32,6 +32,9 @@ jobs:
       - name: Lobby filter checks
         run: python3 tests/lobby_filter_test.py
 
+      - name: Scenario options checks
+        run: python3 tests/scenario_options_test.py
+
       - name: Precomputed ratings checks
         run: node tests/precomputed-ratings-test.mjs
 

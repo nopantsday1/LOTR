@@ -62,6 +62,10 @@ def extract_metadata_value(meta_data: str, key: str) -> Optional[str]:
     except Exception:
         return None
 
+# The scenario file name (with its version) comes from the match's options
+# blob; see scripts/scenario_options.py.
+from scripts.scenario_options import is_hobbit_3v3, scenario_name, seated_3v3
+
 def decode_slotinfo(b64: str) -> List[Dict[str, Any]]:
     if not b64:
         return []
@@ -119,7 +123,11 @@ def process_match(m, match_map, community_ids):
     slot_by_pid  = {s["profile_id"]: s for s in slots if s.get("profile_id")}
     slot_civ_map = {pid: s["position_label"] for pid, s in slot_by_pid.items() if s.get("position_label")}
 
+    scenario = scenario_name(m)
+
     if mid in match_map:
+        if scenario and not match_map[mid].get("scenario"):
+            match_map[mid]["scenario"] = scenario
         # Backfill civ positions if we now have slotinfo
         for mem in match_map[mid]["matchhistorymember"]:
             if not mem.get("civ_position") and mem["profile_id"] in slot_by_pid:
@@ -148,7 +156,12 @@ def process_match(m, match_map, community_ids):
             "civ_position": slot_civ_map.get(pid),
         })
 
-    if len(members) < 8:
+    needed = 8
+    if is_hobbit_3v3(scenario):
+        members = seated_3v3(members)
+        needed  = 6
+
+    if len(members) < needed:
         return False
 
     completion = m.get("completiontime")
@@ -180,6 +193,7 @@ def process_match(m, match_map, community_ids):
         "startgametime":      m.get("startgametime", ts),
         "mapname":            m.get("mapname", ""),
         "description":        desc,
+        "scenario":           scenario,
         "matchhistorymember": members,
     }
     return True

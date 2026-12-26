@@ -72,7 +72,9 @@ A game must clear two independent bars.
 
 - the lobby name contains `LOTR`, `BFME`, `HOBBIT` or `BOBBIT` (case-insensitive).
   `BOBBIT` is a community misspelling that names real games.
-- it has 8+ players, 4+ of whom are known community members
+- it has 8+ players, 4+ of whom are known community members. A Hobbit 3v3 needs
+  only its six: `The_Hobbit_V3vs3 …` is recognised by its scenario file, and
+  counts for Main Elo and win/loss like any other game.
 - it ran for at least 10 minutes
 - the feed reported a winner and resolvable teams
 
@@ -163,6 +165,7 @@ js/services/          match import, admin writes, export, AoE2 helpers
 js/pages/             one module per page
 tests/                rating-sanity.mjs, lobby_filter_test.py
 scripts/filter_lobby.py   reduces the lobby API payload to LOTR lobbies
+scripts/scenario_options.py   reads a game's scenario name, recognises a Hobbit 3v3
 worker/lobby-proxy.js     optional Cloudflare Worker for live lobby lookup
 scrape_matches.py     builds matches.json (run by Actions)
 ```
@@ -261,9 +264,10 @@ Two rules when touching these pages:
 ```bash
 node tests/rating-sanity.mjs
 python3 tests/lobby_filter_test.py
+python3 tests/scenario_options_test.py
 ```
 
-Both run in CI on every push and pull request (`.github/workflows/test.yml`).
+They all run in CI on every push and pull request (`.github/workflows/test.yml`).
 They import only modules with no Firebase dependency, so they need no
 credentials. If you change anything in `js/elo/`, run them — the rating replay
 has no other safety net.

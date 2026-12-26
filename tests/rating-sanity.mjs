@@ -3,6 +3,7 @@ import fs from "node:fs";
 import {
   activeInactivityPenalty,
   applyCommunityRatingContext,
+  applyMatchRatings,
   applyRatingResult,
   civBiasAdjustment,
   civElo,
@@ -579,6 +580,44 @@ function player(mainElo, gamesPlayed = 0) {
 
 console.log("rating sanity checks passed");
 
+// ── Hobbit 3v3 ───────────────────────────────────────────────────────────────
+// Rated like any other game: all six players get the win or loss, the Main Elo
+// change and the position result.
+{
+  const evil = ["p1", "p2", "p3"];
+  const good = ["p5", "p6", "p7"];
+  const assign = civId => ({
+    name: `Three ${civId}`,
+    profileId: `three-${civId}`,
+    civId
+  });
+  const six = [...evil, ...good].map(civId => ({
+    ...player(1000),
+    ...assign(civId),
+    id: `three-${civId}`
+  }));
+
+  applyMatchRatings(six, {
+    timestamp: Date.UTC(2026, 11, 7),
+    winner: "evil",
+    evilAssign: evil.map(assign),
+    goodAssign: good.map(assign)
+  });
+
+  for (const rated of six) {
+    const won = evil.includes(rated.civId);
+    assert.equal(rated.gamesPlayed, 1);
+    assert.equal(rated.wins, won ? 1 : 0);
+    assert.equal(rated.losses, won ? 0 : 1);
+    // player() starts every position at 10 games and 5 wins.
+    assert.deepEqual(rated.civStats[rated.civId], {
+      games: 11,
+      wins: won ? 6 : 5
+    });
+    assert.ok(won ? rated.mainElo > 1000 : rated.mainElo < 1000);
+  }
+}
+
 // ── Match eligibility rules ──────────────────────────────────────────────────
 // The lobby-name keyword gate, the soft import gates, and the admin override
 // that bypasses them.
@@ -645,6 +684,32 @@ console.log("rating sanity checks passed");
         .map(profile_id => ({ profile_id }))
     },
     REJECT_COMMUNITY
+  );
+
+  // A Hobbit 3v3 needs only its six seats filled. The scenario file marks it,
+  // not the lobby name, so a 4v4 that lost two players is still rejected.
+  const hobbit3v3 = {
+    scenario: "The_Hobbit_V3vs3 V1,0e  Legacy.aoe2scenario",
+    matchhistorymember: goodMembers.slice(0, 6)
+  };
+  assert.equal(
+    softRejectionReason(
+      feedMatchMeta({ ...feedMatch, ...hobbit3v3 }, communityIds),
+      false
+    ),
+    null
+  );
+  rejection(
+    { ...hobbit3v3, matchhistorymember: goodMembers.slice(0, 5) },
+    REJECT_PLAYER_COUNT
+  );
+  rejection(
+    { ...hobbit3v3, scenario: "The_Hobbit_V1,2c Legacy.aoe2scenario" },
+    REJECT_PLAYER_COUNT
+  );
+  rejection(
+    { ...hobbit3v3, scenario: undefined, description: "Hobbit 3v3" },
+    REJECT_PLAYER_COUNT
   );
 
   // Every overridable reason must have a human-readable label.

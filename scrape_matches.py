@@ -115,6 +115,10 @@ def extract_metadata_value(meta_data: str, key: str) -> Optional[str]:
     except Exception:
         return None
 
+# The scenario file name (with its version) comes from the match's options
+# blob; see scripts/scenario_options.py.
+from scripts.scenario_options import is_hobbit_3v3, scenario_name, seated_3v3
+
 # ── slotinfo decoder → position_label (p1-p8) via ScenarioPlayerIndex ────────
 
 def decode_slotinfo(b64: str) -> List[Dict[str, Any]]:
@@ -280,6 +284,12 @@ def process(page, label=""):
             print(f"  → SKIP")
             continue
 
+        # Games saved before the scenario was recorded pick it up the next time
+        # the API returns them (it keeps roughly each player's last 100 games).
+        scenario = scenario_name(m)
+        if mid in match_map and scenario and not match_map[mid].get("scenario"):
+            match_map[mid]["scenario"] = scenario
+
         # Decode slotinfo for ScenarioPlayerIndex-based position
         slots        = decode_slotinfo(m.get("slotinfo", ""))
         slot_by_pid  = {s["profile_id"]: s for s in slots if s.get("profile_id")}
@@ -308,11 +318,16 @@ def process(page, label=""):
                 "civ_position": slot_civ_map.get(pid),
             })
 
+        needed = 8
+        if is_hobbit_3v3(scenario):
+            members = seated_3v3(members)
+            needed  = 6
+
         comm_count = sum(1 for x in members if x["profile_id"] in community_ids)
         civ_count  = sum(1 for x in members if x.get("civ_position"))
         print(f"  → {comm_count} community | {civ_count}/8 with position | {len(members)} total players")
 
-        if len(members) < 8:
+        if len(members) < needed:
             print(f"  → SKIP (only {len(members)} players — likely a dropped match)")
             skipped += 1
             continue
@@ -353,6 +368,7 @@ def process(page, label=""):
                 "startgametime":      m.get("startgametime", ts),
                 "mapname":            m.get("mapname", ""),
                 "description":        desc,
+                "scenario":           scenario,
                 "matchhistorymember": members,
             }
             added += 1
