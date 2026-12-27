@@ -1,4 +1,49 @@
 {
- "avatars": [],
- "matches": []
+ "avatars": [
+  {
+   "alias": "Mastyjames",
+   "profile_id": 277618
+  },
+  {
+   "alias": "Kalveryan",
+   "profile_id": 406234
+  },
+  {
+   "alias": "Vasile the Everlasting Prince",
+   "profile_id": 1160118
+  },
+  {
+   "alias": "TruePizza",
+   "profile_id": 2284057
+  },
+  {
+   "alias": "stan96",
+   "profile_id": 9035176
+  }
+ ],
+ "matches": [
+  {
+   "description": "LOTR Hobbit 1200+",
+   "id": 530530805,
+   "mapname": "my map",
+   "matchmembers": [
+    {
+     "profile_id": 277618
+    },
+    {
+     "profile_id": 406234
+    },
+    {
+     "profile_id": 1160118
+    },
+    {
+     "profile_id": 2284057
+    },
+    {
+     "profile_id": 9035176
+    }
+   ],
+   "maxplayers": 8
+  }
+ ]
 }
